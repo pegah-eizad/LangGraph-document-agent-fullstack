@@ -4,3 +4,8 @@
 logs/
 sessions/
 __pycache__/
+.venv/
+node_modules/
+dist/
+.pytest_cache/
+docs/

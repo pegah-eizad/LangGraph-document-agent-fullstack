@@ -42,11 +42,12 @@ class SimulatedRetriever:
 
                 Subtotal: $20,000
                 Tax (10%): $2,000
+                Total Due: $22,000
 
                 Payment Terms: Net 30 days
                 """,
                 doc_type="invoice",
-                metadata={"client": "Acme Corporation", "date": "2024-01-15"}
+                metadata={"total": 22000, "client": "Acme Corporation", "date": "2024-01-15"}
             ),
             Document(
                 doc_id="CON-001",
@@ -482,6 +483,7 @@ class SimulatedRetriever:
         total_amount = 0.0
         amounts = []
         doc_types = {}
+        amounts_by_type = {}
 
         for doc in self.documents.values():
             # Count by type
@@ -493,13 +495,15 @@ class SimulatedRetriever:
                 docs_with_amounts += 1
                 total_amount += amount
                 amounts.append(amount)
+                amounts_by_type[doc.doc_type] = amounts_by_type.get(doc.doc_type, 0) + amount
 
         stats = {
             "total_documents": total_docs,
             "documents_with_amounts": docs_with_amounts,
             "total_amount": total_amount,
             "average_amount": total_amount / docs_with_amounts if docs_with_amounts > 0 else 0,
-            "document_types": doc_types
+            "document_types": doc_types,
+            "amounts_by_type": amounts_by_type
         }
 
         if amounts:

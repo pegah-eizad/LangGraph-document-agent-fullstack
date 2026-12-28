@@ -351,7 +351,9 @@ def create_document_statistics_tool(retriever, logger: ToolLogger):
 
             if stats['documents_with_amounts'] > 0:
                 formatted += f"\nFinancial Summary:\n"
-                formatted += f"  - Total Amount: ${stats['total_amount']:,.2f}\n"
+                for doc_type, amount in stats['amounts_by_type'].items():
+                    formatted += f"  - Total Amount ({doc_type} documents only): ${amount:,.2f}\n"
+                formatted += f"  - Total Amount (all document types combined): ${stats['total_amount']:,.2f}\n"
                 formatted += f"  - Average Amount: ${stats['average_amount']:,.2f}\n"
                 formatted += f"  - Minimum Amount: ${stats['min_amount']:,.2f}\n"
                 formatted += f"  - Maximum Amount: ${stats['max_amount']:,.2f}\n"

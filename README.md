@@ -1,6 +1,38 @@
 # Document Assistant
 
-`main.py` is the project entry point.
+A LangGraph document agent with a FastAPI backend and a React and TypeScript chat UI.
+
+## Run locally
+
+Requires Python 3.11+ and Node 22+. Put `OPENAI_API_KEY=...` in a `.env` file, then set up once:
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r backend/requirements.txt
+npm --prefix frontend install
+```
+
+Start both servers and open http://localhost:5173:
+
+```bash
+./dev.sh
+```
+
+`main.py` still runs the terminal version: `.venv/bin/python main.py`.
+
+## Tests
+
+```bash
+.venv/bin/python -m pytest backend
+npm --prefix frontend test
+```
+
+## Structure
+
+- `src/`: agent, tools and retrieval
+- `backend/`: HTTP API around the agent
+- `frontend/src/hooks/`: UI state and logic
+- `frontend/src/components/`: presentation
 
 ## LangGraph
 
