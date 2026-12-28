@@ -6,6 +6,7 @@ from langchain_core.messages import ToolMessage
 
 from backend.app import create_app
 from backend.chat_service import ChatService, MissingApiKeyError
+from backend.rate_limit import RateLimiter
 
 
 class FakeAssistant:
@@ -108,3 +109,14 @@ def test_missing_api_key():
     client = TestClient(create_app(ChatService(factory)))
     assert client.get("/api/documents").status_code == 200
     assert send(client, new_session(client), "hi").status_code == 503
+
+
+def test_rate_limit_ignores_unknown_sessions(assistant):
+    service = ChatService(lambda: assistant, RateLimiter(per_minute=1))
+    client = TestClient(create_app(service))
+    session_id = new_session(client)
+    assert send(client, "missing", "hi").status_code == 404
+    assert send(client, session_id, "hi").status_code == 200
+    response = send(client, session_id, "again")
+    assert response.status_code == 429
+    assert "Wait a minute" in response.json()["detail"]

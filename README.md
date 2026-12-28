@@ -20,6 +20,12 @@ Start both servers and open http://localhost:5173:
 
 `main.py` still runs the terminal version: `.venv/bin/python main.py`.
 
+## Deploy
+
+`render.yaml` runs the app as one free Render web service, with FastAPI serving the built UI. In Render, choose **New > Blueprint**, select this repo and enter your `OPENAI_API_KEY`.
+
+Messages are limited to 10 a minute and 100 a day across all visitors (`backend/rate_limit.py`). Chats and limits are held in memory, so both reset when the server restarts.
+
 ## Tests
 
 ```bash

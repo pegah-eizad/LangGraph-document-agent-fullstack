@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: langgraph-document-agent
+    runtime: python
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt && npm ci --include=dev --prefix frontend && npm run build --prefix frontend
+    startCommand: python -m uvicorn backend.app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/documents
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: MODEL_NAME
+        value: gpt-4o
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: NODE_VERSION
+        value: 22.23.3

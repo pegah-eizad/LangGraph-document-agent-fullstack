@@ -1,9 +1,14 @@
+from pathlib import Path
 from typing import Annotated, List, Optional
 
 from fastapi import FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, StringConstraints
 
-from backend.chat_service import AgentError, ChatService, MissingApiKeyError, UnknownSessionError
+from backend.chat_service import ROOT, AgentError, ChatService, MissingApiKeyError, UnknownSessionError
+from backend.rate_limit import RateLimitError
+
+UI_DIR = ROOT / "frontend" / "dist"
 
 
 class DocumentOut(BaseModel):
@@ -30,7 +35,7 @@ class MessageOut(BaseModel):
     summary: Optional[str]
 
 
-def create_app(service: Optional[ChatService] = None) -> FastAPI:
+def create_app(service: Optional[ChatService] = None, static_dir: Path = UI_DIR) -> FastAPI:
     app = FastAPI(title="Document Assistant API")
     chat = service or ChatService()
 
@@ -48,10 +53,15 @@ def create_app(service: Optional[ChatService] = None) -> FastAPI:
             return chat.send_message(session_id, body.message)
         except UnknownSessionError:
             raise HTTPException(404, "This chat ended when the server restarted. Try again to start a new one.")
+        except RateLimitError as error:
+            raise HTTPException(429, str(error))
         except MissingApiKeyError:
             raise HTTPException(503, "Add OPENAI_API_KEY to the .env file, then restart the server.")
         except AgentError:
             raise HTTPException(502, "The assistant couldn't answer. Check the server log for details, then try again.")
+
+    if static_dir.is_dir():
+        app.mount("/", StaticFiles(directory=static_dir, html=True))
 
     return app
 

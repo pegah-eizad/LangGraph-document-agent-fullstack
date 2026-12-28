@@ -10,6 +10,8 @@ from typing import Any, Callable, Dict, List, Optional
 from dotenv import load_dotenv
 from langchain_core.messages import ToolMessage
 
+from backend.rate_limit import RateLimiter
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
@@ -45,7 +47,12 @@ def build_assistant() -> DocumentAssistant:
 
 
 class ChatService:
-    def __init__(self, assistant_factory: Callable[[], Any] = build_assistant):
+    def __init__(
+        self,
+        assistant_factory: Callable[[], Any] = build_assistant,
+        rate_limiter: Optional[RateLimiter] = None,
+    ):
+        self._rate_limiter = rate_limiter or RateLimiter()
         self._assistant_factory = assistant_factory
         self._assistant: Optional[Any] = None
         self._retriever = SimulatedRetriever()
@@ -73,6 +80,7 @@ class ChatService:
         session = self._sessions.get(session_id)
         if session is None:
             raise UnknownSessionError
+        self._rate_limiter.hit()
 
         with self._lock:
             if self._assistant is None:
